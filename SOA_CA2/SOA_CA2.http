@@ -10,57 +10,105 @@
 
 ###
 
-# Estimate profit or loss for a festival you own.
-POST {{SOA_CA2_HostAddress}}/api/Festival/{{festivalId}}/simulate
-Authorization: Bearer {{accessToken}}
+# Local test credentials. Send twice to verify a 409 response for the duplicate.
+POST {{SOA_CA2_HostAddress}}/api/Organiser/register
 Content-Type: application/json
 
 {
-  "ticketPrice": 30.00,
-  "expectedTicketsSold": 500
+  "email": "organiser2@example.com",
+  "password": "Festival demo password 2027"
 }
 
 ###
 
-# Use the ID of a festival you own.
-POST {{SOA_CA2_HostAddress}}/api/Expense
+# Remember to register the account above before running this login.
+POST {{SOA_CA2_HostAddress}}/api/Organiser/login
+Content-Type: application/json
+
+{
+  "email": "Organiser2@example.com",
+  "password": "Festival demo password 2027"
+}
+
+> {%
+    if (response.status === 200) {
+        client.global.set("accessToken", response.body.accessToken);
+    } else {
+        client.global.clear("accessToken");
+    }
+%}
+
+###
+
+# Remember to run organiser login first to set accessToken.
+POST {{SOA_CA2_HostAddress}}/api/Festival
 Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
-  "festivalId": {{festivalId}},
-  "description": "Sound equipment hire",
-  "amount": 250.25
+  "name": "Summer Sessions",
+  "location": "Dundalk",
+  "startDate": "2027-06-18",
+  "endDate": "2027-06-20"
 }
 
 ###
 
-GET {{SOA_CA2_HostAddress}}/api/Expense
+GET {{SOA_CA2_HostAddress}}/api/Festival
 Authorization: Bearer {{accessToken}}
 Accept: application/json
 
 ###
 
-GET {{SOA_CA2_HostAddress}}/api/Expense/{{expenseId}}
+GET {{SOA_CA2_HostAddress}}/api/Festival/{{festivalId}}
 Authorization: Bearer {{accessToken}}
 Accept: application/json
 
 ###
 
-PUT {{SOA_CA2_HostAddress}}/api/Expense/{{expenseId}}
+PUT {{SOA_CA2_HostAddress}}/api/Festival/{{festivalId}}
 Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
-  "festivalId": {{festivalId}},
-  "description": "Sound equipment and setup",
-  "amount": 300.00
+  "name": "Summer Sessions",
+  "location": "Drogheda",
+  "startDate": "2027-06-18",
+  "endDate": "2027-06-21"
 }
 
 ###
 
-DELETE {{SOA_CA2_HostAddress}}/api/Expense/{{expenseId}}
+# Run organiser login first, then add a performer.
+POST {{SOA_CA2_HostAddress}}/api/Performer
 Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Justin Bieber"
+}
+
+###
+
+GET {{SOA_CA2_HostAddress}}/api/Performer
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+###
+
+GET {{SOA_CA2_HostAddress}}/api/Performer/{{performerId}}
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+###
+
+PUT {{SOA_CA2_HostAddress}}/api/Performer/{{performerId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Justin Beeber"
+}
 
 ###
 
@@ -105,41 +153,62 @@ Content-Type: application/json
 
 ###
 
+# Use the ID of a festival you own.
+POST {{SOA_CA2_HostAddress}}/api/Expense
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "festivalId": {{festivalId}},
+  "description": "Sound equipment hire",
+  "amount": 250.25
+}
+
+###
+
+GET {{SOA_CA2_HostAddress}}/api/Expense
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+###
+
+GET {{SOA_CA2_HostAddress}}/api/Expense/{{expenseId}}
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+###
+
+PUT {{SOA_CA2_HostAddress}}/api/Expense/{{expenseId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "festivalId": {{festivalId}},
+  "description": "Sound equipment and setup",
+  "amount": 300.00
+}
+
+###
+
+# Estimate profit or loss for a festival you own.
+POST {{SOA_CA2_HostAddress}}/api/Festival/{{festivalId}}/simulate
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "ticketPrice": 30.00,
+  "expectedTicketsSold": 500
+}
+
+###
+
 DELETE {{SOA_CA2_HostAddress}}/api/PerformerBooking/{{bookingId}}
 Authorization: Bearer {{accessToken}}
 
 ###
 
-# Run organiser login first, then add a performer.
-POST {{SOA_CA2_HostAddress}}/api/Performer
+DELETE {{SOA_CA2_HostAddress}}/api/Expense/{{expenseId}}
 Authorization: Bearer {{accessToken}}
-Content-Type: application/json
-
-{
-  "name": "Justin Bieber"
-}
-
-###
-
-GET {{SOA_CA2_HostAddress}}/api/Performer
-Authorization: Bearer {{accessToken}}
-Accept: application/json
-
-###
-
-GET {{SOA_CA2_HostAddress}}/api/Performer/{{performerId}}
-Authorization: Bearer {{accessToken}}
-Accept: application/json
-
-###
-
-PUT {{SOA_CA2_HostAddress}}/api/Performer/{{performerId}}
-Authorization: Bearer {{accessToken}}
-Content-Type: application/json
-
-{
-  "name": "Justin Beeber"
-}
 
 ###
 
@@ -148,76 +217,7 @@ Authorization: Bearer {{accessToken}}
 
 ###
 
-# Remember to run organiser login first to set accessToken.
-POST {{SOA_CA2_HostAddress}}/api/Festival
-Authorization: Bearer {{accessToken}}
-Content-Type: application/json
-
-{
-  "name": "Summer Sessions",
-  "location": "Dundalk",
-  "startDate": "2027-06-18",
-  "endDate": "2027-06-20"
-}
-
-###
-
-GET {{SOA_CA2_HostAddress}}/api/Festival
-Authorization: Bearer {{accessToken}}
-Accept: application/json
-
-###
-
-GET {{SOA_CA2_HostAddress}}/api/Festival/{{festivalId}}
-Authorization: Bearer {{accessToken}}
-Accept: application/json
-
-###
-
-PUT {{SOA_CA2_HostAddress}}/api/Festival/{{festivalId}}
-Authorization: Bearer {{accessToken}}
-Content-Type: application/json
-
-{
-  "name": "Summer Sessions",
-  "location": "Drogheda",
-  "startDate": "2027-06-18",
-  "endDate": "2027-06-21"
-}
-
-###
-
 DELETE {{SOA_CA2_HostAddress}}/api/Festival/{{festivalId}}
 Authorization: Bearer {{accessToken}}
-
-###
-
-# Local test credentials. Send twice to verify a 409 response for the duplicate.
-POST {{SOA_CA2_HostAddress}}/api/Organiser/register
-Content-Type: application/json
-
-{
-  "email": "organiser@example.com",
-  "password": "Festival demo password 2027"
-}
-
-###
-
-# Remember to register the account above before running this login.
-POST {{SOA_CA2_HostAddress}}/api/Organiser/login
-Content-Type: application/json
-
-{
-  "email": "Organiser@Example.com",
-  "password": "Festival demo password 2027"
-}
-
-> {%
-    if (response.status === 200) {
-        client.global.set("accessToken", response.body.accessToken);
-    } else {
-        client.global.clear("accessToken");
-    }
-%}
 
 ###
