@@ -1,4 +1,5 @@
 :root {
+  --display-font: ui-monospace, "Courier New", monospace;
   color-scheme: dark;
   font: 100% system-ui, sans-serif;
   background: #0c101b;
@@ -27,13 +28,16 @@ header {
 }
 
 h1 {
+  font-family: var(--display-font);
   font-size: clamp(2rem, 6vw, 3.8rem);
   letter-spacing: -.06em;
   margin: .5rem 0;
+  text-shadow: 3px 3px #46366d;
 }
 
 h2 {
   margin: 0 0 1rem;
+  font-family: var(--display-font);
   font-size: 1.3rem;
 }
 
@@ -52,7 +56,6 @@ p {
   width: .35rem;
   height: 45%;
   background: #9ff3c8;
-  border-radius: .15rem;
 }
 
 .equalizer i:nth-child(2n) {
@@ -72,8 +75,8 @@ p {
   display: block;
   width: 100%;
   height: auto;
-  border: 1px solid #344157;
-  border-radius: 1rem;
+  border: 3px solid #344157;
+  box-shadow: 4px 4px #090c14;
   image-rendering: pixelated;
 }
 
@@ -95,14 +98,12 @@ p {
 }
 
 .panel {
-  padding: clamp(1rem, 3vw, 2rem);
+  padding: clamp(.75rem, 2vw, 1.25rem);
   background: #151b29;
-  border: 1px solid #344157;
-  border-radius: 1rem;
-}
-
-.results {
-  border-top: 3px solid #bba3ff;
+  background-clip: padding-box;
+  border: 16px solid #53627a;
+  border-image: url("./assets/kenney/panel-frame.png") 8 stretch;
+  image-rendering: pixelated;
 }
 
 form, label {
@@ -130,7 +131,6 @@ details form {
 input, select, button {
   font: inherit;
   border: 1px solid #53627a;
-  border-radius: .5rem;
   padding: .65rem .75rem;
 }
 
@@ -153,10 +153,23 @@ button:disabled {
 }
 
 .primary {
-  background: #9ff3c8;
-  color: #10291d;
+  background: #fff1d3;
+  background-clip: padding-box;
+  color: #2d1b10;
+  font-family: var(--display-font);
   font-weight: 750;
-  border-color: transparent;
+  padding: .35rem .5rem;
+  border: 16px solid #a87546;
+  border-image: url("./assets/kenney/button-frame.png") 8 fill stretch;
+  image-rendering: pixelated;
+}
+
+.primary:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.primary:active:not(:disabled) {
+  transform: translate(2px, 2px);
 }
 
 :focus-visible {
@@ -170,6 +183,7 @@ button:disabled {
 
 .result strong {
   display: block;
+  font-family: var(--display-font);
   font-size: clamp(1.65rem, 5vw, 3rem);
   color: #9ff3c8;
   overflow-wrap: anywhere;
