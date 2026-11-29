@@ -8,6 +8,53 @@ const money = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR
 const ticketCount = new Intl.NumberFormat("en-IE");
 let token;
 
+const startScreen = document.querySelector("#start-screen");
+const simulationScreen = document.querySelector("#simulation-screen");
+const startButton = document.querySelector("#start-simulation");
+const closeButton = document.querySelector("#close-simulation");
+const fullscreenButton = document.querySelector("#fullscreen-simulation");
+
+if (document.fullscreenEnabled && simulationScreen.requestFullscreen) {
+    fullscreenButton.hidden = false;
+    fullscreenButton.addEventListener("click", async () => {
+        try {
+            if (document.fullscreenElement === simulationScreen) {
+                await document.exitFullscreen();
+            } else {
+                await simulationScreen.requestFullscreen();
+            }
+        } catch {
+            status.textContent = "Could not switch full-screen mode.";
+        }
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+        fullscreenButton.textContent = document.fullscreenElement === simulationScreen
+            ? "Exit full screen" : "Full screen";
+    });
+}
+
+startButton.addEventListener("click", () => {
+    startScreen.hidden = true;
+    simulationScreen.hidden = false;
+    document.querySelector("#planning").focus();
+});
+
+closeButton.addEventListener("click", async () => {
+    if (document.fullscreenElement === simulationScreen) {
+        try {
+            await document.exitFullscreen();
+        } catch {
+            status.textContent = "Could not exit full screen. Try pressing Escape.";
+            return;
+        }
+    }
+
+    simulationScreen.hidden = true;
+    startScreen.hidden = false;
+    startButton.focus();
+});
+
 async function api(path, options = {}, accessToken = token) {
     const headers = new Headers(options.headers);
     if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
@@ -21,10 +68,14 @@ async function api(path, options = {}, accessToken = token) {
 function showResult(name, result) {
     document.querySelector("#result-scenario").textContent = name;
     const profit = document.querySelector("#profit");
-    profit.textContent = money.format(result.projectedProfitOrLoss);
-    profit.classList.toggle("loss", result.projectedProfitOrLoss < 0);
-    document.querySelector("#profit-label").textContent = result.projectedProfitOrLoss < 0
+    const isLoss = result.projectedProfitOrLoss < 0;
+    const amount = money.format(result.projectedProfitOrLoss);
+    const outcome = isLoss
         ? "Projected loss" : result.projectedProfitOrLoss === 0 ? "Break-even" : "Projected profit";
+    profit.textContent = amount;
+    profit.classList.toggle("loss", isLoss);
+    document.querySelector("#profit-label").textContent = outcome;
+
     document.querySelector("#revenue").textContent = money.format(result.projectedRevenue);
     document.querySelector("#fees").textContent = money.format(result.totalBookingFees);
     document.querySelector("#expenses").textContent = money.format(result.totalExpenses);
@@ -80,7 +131,7 @@ login.addEventListener("submit", async event => {
         account.hidden = true;
         logout.hidden = false;
         status.textContent = festivals.length ? "Choose a festival and run a simulation." : "You have no saved festivals yet.";
-        logout.focus();
+        if (!simulationScreen.hidden) logout.focus();
     } catch (error) {
         status.textContent = error.message;
     } finally {

@@ -22,84 +22,93 @@
       </header>
 
       <figure class="festival-scene">
-        <img src="./outdoor-music-festival.png" width="1016" height="572"
-          alt="Pixel-art crowd watching a band on a brightly lit outdoor stage at sunset">
+        <div id="start-screen" class="start-screen">
+          <img src="./outdoor-music-festival.png" width="1016" height="572"
+            alt="Pixel-art crowd watching a band on a brightly lit outdoor stage at sunset">
+          <button id="start-simulation" class="primary start-button" type="button">Click to start</button>
+        </div>
+
+        <div id="simulation-screen" class="simulation-screen" hidden>
+          <div class="scene-toolbar">
+            <button id="fullscreen-simulation" type="button" hidden>Full screen</button>
+            <button id="close-simulation" class="close-button" type="button" aria-label="Back to start screen">×</button>
+          </div>
+          <div class="layout" role="region" aria-label="Simulator panels" tabindex="0">
+            <section class="panel" aria-labelledby="planning">
+              <h2 id="planning" tabindex="-1">Your plan</h2>
+              <details id="account">
+                <summary>Sign in to use your festivals</summary>
+                <form id="login">
+                  <label>
+                    Email
+                    <input name="email" type="email" autocomplete="username" required>
+                  </label>
+                  <label>
+                    Password
+                    <input name="password" type="password" autocomplete="current-password" required>
+                  </label>
+                  <button type="submit">Sign in</button>
+                </form>
+              </details>
+              <button id="logout" type="button" hidden>Sign out</button>
+              <form id="scenario">
+                <label>
+                  Festival
+                  <select name="festival">
+                    <option value="">Sample festival</option>
+                  </select>
+                </label>
+                <label>
+                  Ticket price (€)
+                  <input name="price" type="number" min="0" max="999999999.99" step="0.01" value="30.00" required>
+                </label>
+                <label>
+                  Expected tickets sold
+                  <input name="tickets" type="number" min="0" max="2147483647" step="1" value="500" required>
+                </label>
+                <button class="primary" type="submit">Run simulation</button>
+              </form>
+              <p id="status" role="status"></p>
+            </section>
+
+            <section class="panel results" aria-labelledby="outcome">
+              <h2 id="outcome">Projected outcome</h2>
+              <div aria-live="polite">
+                <p id="result-scenario"></p>
+                <p class="result"><span id="profit-label">Profit or loss</span><strong id="profit">—</strong></p>
+                <dl>
+                  <div>
+                    <dt>Ticket revenue</dt>
+                    <dd id="revenue">—</dd>
+                  </div>
+                  <div>
+                    <dt>Performer fees</dt>
+                    <dd id="fees">—</dd>
+                  </div>
+                  <div>
+                    <dt>Other expenses</dt>
+                    <dd id="expenses">—</dd>
+                  </div>
+                  <div class="total">
+                    <dt>Total costs</dt>
+                    <dd id="costs">—</dd>
+                  </div>
+                  <div>
+                    <dt>Tickets needed to break even</dt>
+                    <dd id="break-even">—</dd>
+                  </div>
+                </dl>
+                <div id="cost-coverage" hidden>
+                  <label for="cost-progress">Costs covered by ticket revenue</label>
+                  <progress id="cost-progress" max="100" value="0" aria-describedby="cost-coverage-text"></progress>
+                  <span id="cost-coverage-text"></span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
         <figcaption>Pixel art by <a href="https://www.otomusu.com/en/pixel-art/backgrounds-with-people/s26_music_fes/">Otomusu</a></figcaption>
       </figure>
-
-      <div class="layout">
-        <section class="panel" aria-labelledby="planning">
-          <h2 id="planning">Your plan</h2>
-          <details id="account">
-            <summary>Sign in to use your festivals</summary>
-            <form id="login">
-              <label>
-                Email
-                <input name="email" type="email" autocomplete="username" required>
-              </label>
-              <label>
-                Password
-                <input name="password" type="password" autocomplete="current-password" required>
-              </label>
-              <button type="submit">Sign in</button>
-            </form>
-          </details>
-          <button id="logout" type="button" hidden>Sign out</button>
-          <form id="scenario">
-            <label>
-              Festival
-              <select name="festival">
-                <option value="">Sample festival</option>
-              </select>
-            </label>
-            <label>
-              Ticket price (€)
-              <input name="price" type="number" min="0" max="999999999.99" step="0.01" value="30.00" required>
-            </label>
-            <label>
-              Expected tickets sold
-              <input name="tickets" type="number" min="0" max="2147483647" step="1" value="500" required>
-            </label>
-            <button class="primary" type="submit">Run simulation</button>
-          </form>
-          <p id="status" role="status"></p>
-        </section>
-
-        <section class="panel results" aria-labelledby="outcome">
-          <h2 id="outcome">Projected outcome</h2>
-          <div aria-live="polite">
-            <p id="result-scenario"></p>
-            <p class="result"><span id="profit-label">Profit or loss</span><strong id="profit">—</strong></p>
-            <dl>
-              <div>
-                <dt>Ticket revenue</dt>
-                <dd id="revenue">—</dd>
-              </div>
-              <div>
-                <dt>Performer fees</dt>
-                <dd id="fees">—</dd>
-              </div>
-              <div>
-                <dt>Other expenses</dt>
-                <dd id="expenses">—</dd>
-              </div>
-              <div class="total">
-                <dt>Total costs</dt>
-                <dd id="costs">—</dd>
-              </div>
-              <div>
-                <dt>Tickets needed to break even</dt>
-                <dd id="break-even">—</dd>
-              </div>
-            </dl>
-            <div id="cost-coverage" hidden>
-              <label for="cost-progress">Costs covered by ticket revenue</label>
-              <progress id="cost-progress" max="100" value="0" aria-describedby="cost-coverage-text"></progress>
-              <span id="cost-coverage-text"></span>
-            </div>
-          </div>
-        </section>
-      </div>
     </main>
   </body>
 </html>
