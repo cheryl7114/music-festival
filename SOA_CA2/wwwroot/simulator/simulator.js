@@ -5,6 +5,7 @@ const logout = document.querySelector("#logout");
 const status = document.querySelector("#status");
 const festival = scenario.elements.festival;
 const money = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" });
+const ticketCount = new Intl.NumberFormat("en-IE");
 let token;
 
 async function api(path, options = {}, accessToken = token) {
@@ -28,11 +29,22 @@ function showResult(name, result) {
     document.querySelector("#fees").textContent = money.format(result.totalBookingFees);
     document.querySelector("#expenses").textContent = money.format(result.totalExpenses);
     document.querySelector("#costs").textContent = money.format(result.totalCosts);
+    document.querySelector("#break-even").textContent = breakEvenTarget(result.totalCosts, result.ticketPrice);
+}
+
+function breakEvenTarget(totalCosts, ticketPrice) {
+    if (totalCosts === 0) return "0";
+    if (ticketPrice === 0) return "Unavailable with free tickets";
+
+    const costInCents = BigInt(Math.round(totalCosts * 100));
+    const priceInCents = BigInt(Math.round(ticketPrice * 100));
+    return ticketCount.format((costInCents + priceInCents - 1n) / priceInCents);
 }
 
 function showSample(price, tickets) {
     const revenueInCents = Math.round(price * 100) * tickets;
     showResult("Sample festival · example costs", {
+        ticketPrice: price,
         projectedRevenue: revenueInCents / 100,
         totalBookingFees: 6000,
         totalExpenses: 3000,
