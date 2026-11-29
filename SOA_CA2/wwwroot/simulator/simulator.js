@@ -30,6 +30,17 @@ function showResult(name, result) {
     document.querySelector("#expenses").textContent = money.format(result.totalExpenses);
     document.querySelector("#costs").textContent = money.format(result.totalCosts);
     document.querySelector("#break-even").textContent = breakEvenTarget(result.totalCosts, result.ticketPrice);
+    showCostCoverage(result.projectedRevenue, result.totalCosts);
+}
+
+function showCostCoverage(revenue, costs) {
+    const coverage = document.querySelector("#cost-coverage");
+    coverage.hidden = costs === 0;
+    if (coverage.hidden) return;
+
+    const percent = Math.min(100, Math.floor(revenue / costs * 100));
+    document.querySelector("#cost-progress").value = percent;
+    document.querySelector("#cost-coverage-text").textContent = `${percent}% covered`;
 }
 
 function breakEvenTarget(totalCosts, ticketPrice) {
