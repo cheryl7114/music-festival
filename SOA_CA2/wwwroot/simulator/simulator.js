@@ -1,0 +1,110 @@
+const scenario = document.querySelector("#scenario");
+const login = document.querySelector("#login");
+const account = document.querySelector("#account");
+const logout = document.querySelector("#logout");
+const status = document.querySelector("#status");
+const festival = scenario.elements.festival;
+const money = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" });
+let token;
+
+async function api(path, options = {}, accessToken = token) {
+    const headers = new Headers(options.headers);
+    if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
+    if (options.body) headers.set("Content-Type", "application/json");
+    const response = await fetch(path, { ...options, headers });
+    if (response.status === 401) throw new Error("Sign-in failed or expired. Sign in again to use your festivals.");
+    if (!response.ok) throw new Error("The request could not be completed. Check your details and try again.");
+    return response.json();
+}
+
+function showResult(name, result) {
+    document.querySelector("#result-scenario").textContent = name;
+    const profit = document.querySelector("#profit");
+    profit.textContent = money.format(result.projectedProfitOrLoss);
+    profit.classList.toggle("loss", result.projectedProfitOrLoss < 0);
+    document.querySelector("#profit-label").textContent = result.projectedProfitOrLoss < 0
+        ? "Projected loss" : result.projectedProfitOrLoss === 0 ? "Break-even" : "Projected profit";
+    document.querySelector("#revenue").textContent = money.format(result.projectedRevenue);
+    document.querySelector("#fees").textContent = money.format(result.totalBookingFees);
+    document.querySelector("#expenses").textContent = money.format(result.totalExpenses);
+    document.querySelector("#costs").textContent = money.format(result.totalCosts);
+}
+
+function showSample(price, tickets) {
+    const revenueInCents = Math.round(price * 100) * tickets;
+    showResult("Sample festival · example costs", {
+        projectedRevenue: revenueInCents / 100,
+        totalBookingFees: 6000,
+        totalExpenses: 3000,
+        totalCosts: 9000,
+        projectedProfitOrLoss: (revenueInCents - 900000) / 100
+    });
+}
+
+login.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = event.submitter;
+    button.disabled = true;
+    status.textContent = "Signing in…";
+    try {
+        const credentials = Object.fromEntries(new FormData(login));
+        const session = await api("/api/Organiser/login", { method: "POST", body: JSON.stringify(credentials) });
+        const festivals = await api("/api/Festival", {}, session.accessToken);
+        token = session.accessToken;
+        for (const item of festivals) festival.add(new Option(item.name, item.id));
+        if (festivals.length) festival.selectedIndex = 1;
+        login.reset();
+        account.hidden = true;
+        logout.hidden = false;
+        status.textContent = festivals.length ? "Choose a festival and run a simulation." : "You have no saved festivals yet.";
+        logout.focus();
+    } catch (error) {
+        status.textContent = error.message;
+    } finally {
+        button.disabled = false;
+    }
+});
+
+logout.addEventListener("click", () => {
+    token = undefined;
+    festival.length = 1;
+    festival.selectedIndex = 0;
+    account.hidden = false;
+    logout.hidden = true;
+    status.textContent = "";
+    showSample(scenario.elements.price.valueAsNumber || 0, scenario.elements.tickets.valueAsNumber || 0);
+    account.querySelector("summary").focus();
+});
+
+scenario.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = event.submitter;
+    const id = festival.value;
+    const selectedName = festival.selectedOptions[0].text;
+    const accessToken = token;
+    const ticketPrice = scenario.elements.price.valueAsNumber;
+    const expectedTicketsSold = scenario.elements.tickets.valueAsNumber;
+    status.textContent = "";
+    if (!id) {
+        showSample(ticketPrice, expectedTicketsSold);
+        return;
+    }
+
+    button.disabled = true;
+    status.textContent = "Running simulation…";
+    try {
+        const result = await api(`/api/Festival/${id}/simulate`, {
+            method: "POST",
+            body: JSON.stringify({ ticketPrice, expectedTicketsSold })
+        }, accessToken);
+        if (token !== accessToken) return;
+        showResult(selectedName, result);
+        status.textContent = "";
+    } catch (error) {
+        if (token === accessToken) status.textContent = error.message;
+    } finally {
+        button.disabled = false;
+    }
+});
+
+showSample(30, 500);
