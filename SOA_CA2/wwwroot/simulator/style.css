@@ -92,7 +92,7 @@ p {
 .simulation-screen {
   padding: clamp(.75rem, 2.5vw, 1.5rem);
   background: linear-gradient(#0c101b44, #0c101b99),
-    url("./outdoor-music-festival.png") center / cover;
+    url("./assets/outdoor-music-festival.png") center / cover;
   border: 3px solid #344157;
   box-shadow: 4px 4px #090c14;
 }
