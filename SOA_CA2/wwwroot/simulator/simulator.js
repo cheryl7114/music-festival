@@ -4,6 +4,11 @@ const account = document.querySelector("#account");
 const logout = document.querySelector("#logout");
 const status = document.querySelector("#status");
 const festival = scenario.elements.festival;
+const plannedExpenseForm = document.querySelector("#planned-expense");
+const plannedExpenseList = document.querySelector("#planned-expense-list");
+const plannedExpenses = [];
+const simulationResults = document.querySelector("#simulation-results");
+const simulationPrompt = document.querySelector("#simulation-prompt");
 const money = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" });
 const ticketCount = new Intl.NumberFormat("en-IE");
 let token;
@@ -65,23 +70,77 @@ async function api(path, options = {}, accessToken = token) {
     return response.json();
 }
 
-function showResult(name, result) {
+plannedExpenseForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const description = plannedExpenseForm.elements.description;
+    const name = description.value.trim();
+    if (!name) {
+        status.textContent = "Enter a description for the planned expense.";
+        description.focus();
+        return;
+    }
+
+    const cents = Math.round(plannedExpenseForm.elements.amount.valueAsNumber * 100);
+    const item = document.createElement("li");
+    const label = document.createElement("span");
+    label.textContent = `${name} · ${money.format(cents / 100)}`;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "Remove";
+    remove.setAttribute("aria-label", `Remove ${name}`);
+
+    // Keep one entry per item, even when two expenses have the same amount.
+    const entry = { name, cents };
+    plannedExpenses.push(entry);
+    remove.addEventListener("click", () => {
+        plannedExpenses.splice(plannedExpenses.indexOf(entry), 1);
+        item.remove();
+        status.textContent = "Planned expense removed. Run the simulation to update the result.";
+        description.focus();
+    });
+    item.append(label, remove);
+    plannedExpenseList.append(item);
+    plannedExpenseForm.reset();
+    status.textContent = "Planned expense added. Run the simulation to update the result.";
+    description.focus();
+});
+
+function showResult(name, result, expenses) {
+    const expenseCents = expenses.reduce((sum, expense) => sum + expense.cents, 0);
+    const bookingCents = Math.round(result.totalBookingFees * 100);
+    const totalCosts = (bookingCents + expenseCents) / 100;
+    const profitOrLoss = (Math.round(result.projectedRevenue * 100) - bookingCents - expenseCents) / 100;
     document.querySelector("#result-scenario").textContent = name;
     const profit = document.querySelector("#profit");
-    const isLoss = result.projectedProfitOrLoss < 0;
-    const amount = money.format(result.projectedProfitOrLoss);
+    const isLoss = profitOrLoss < 0;
+    const amount = money.format(profitOrLoss);
     const outcome = isLoss
-        ? "Projected loss" : result.projectedProfitOrLoss === 0 ? "Break-even" : "Projected profit";
+        ? "Projected loss" : profitOrLoss === 0 ? "Break-even" : "Projected profit";
     profit.textContent = amount;
     profit.classList.toggle("loss", isLoss);
     document.querySelector("#profit-label").textContent = outcome;
 
     document.querySelector("#revenue").textContent = money.format(result.projectedRevenue);
-    document.querySelector("#fees").textContent = money.format(result.totalBookingFees);
-    document.querySelector("#expenses").textContent = money.format(result.totalExpenses);
-    document.querySelector("#costs").textContent = money.format(result.totalCosts);
-    document.querySelector("#break-even").textContent = breakEvenTarget(result.totalCosts, result.ticketPrice);
-    showCostCoverage(result.projectedRevenue, result.totalCosts);
+    document.querySelector("#saved-cost-row").hidden = bookingCents === 0;
+    document.querySelector("#saved-costs").textContent = money.format(result.totalBookingFees);
+    const totalCostRow = document.querySelector("#total-cost-row");
+    const breakdown = totalCostRow.parentElement;
+    breakdown.querySelectorAll(".planned-expense-result").forEach(row => row.remove());
+    for (const expense of expenses) {
+        const row = document.createElement("div");
+        row.className = "planned-expense-result";
+        const description = document.createElement("dt");
+        description.textContent = expense.name;
+        const value = document.createElement("dd");
+        value.textContent = money.format(expense.cents / 100);
+        row.append(description, value);
+        breakdown.insertBefore(row, totalCostRow);
+    }
+    document.querySelector("#costs").textContent = money.format(totalCosts);
+    document.querySelector("#break-even").textContent = breakEvenTarget(totalCosts, result.ticketPrice);
+    showCostCoverage(result.projectedRevenue, totalCosts);
+    simulationPrompt.hidden = true;
+    simulationResults.hidden = false;
 }
 
 function showCostCoverage(revenue, costs) {
@@ -103,16 +162,13 @@ function breakEvenTarget(totalCosts, ticketPrice) {
     return ticketCount.format((costInCents + priceInCents - 1n) / priceInCents);
 }
 
-function showSample(price, tickets) {
+function showSample(price, tickets, expenses) {
     const revenueInCents = Math.round(price * 100) * tickets;
-    showResult("Sample festival · example costs", {
+    showResult("Sample festival", {
         ticketPrice: price,
         projectedRevenue: revenueInCents / 100,
-        totalBookingFees: 6000,
-        totalExpenses: 3000,
-        totalCosts: 9000,
-        projectedProfitOrLoss: (revenueInCents - 900000) / 100
-    });
+        totalBookingFees: 0
+    }, expenses);
 }
 
 login.addEventListener("submit", async event => {
@@ -146,7 +202,8 @@ logout.addEventListener("click", () => {
     account.hidden = false;
     logout.hidden = true;
     status.textContent = "";
-    showSample(scenario.elements.price.valueAsNumber || 0, scenario.elements.tickets.valueAsNumber || 0);
+    simulationResults.hidden = true;
+    simulationPrompt.hidden = false;
     account.querySelector("summary").focus();
 });
 
@@ -158,21 +215,28 @@ scenario.addEventListener("submit", async event => {
     const accessToken = token;
     const ticketPrice = scenario.elements.price.valueAsNumber;
     const expectedTicketsSold = scenario.elements.tickets.valueAsNumber;
+    const expenses = [...plannedExpenses];
     status.textContent = "";
     if (!id) {
-        showSample(ticketPrice, expectedTicketsSold);
+        showSample(ticketPrice, expectedTicketsSold, expenses);
         return;
     }
 
     button.disabled = true;
     status.textContent = "Running simulation…";
     try {
-        const result = await api(`/api/Festival/${id}/simulate`, {
-            method: "POST",
-            body: JSON.stringify({ ticketPrice, expectedTicketsSold })
-        }, accessToken);
+        const [result, savedExpenses] = await Promise.all([
+            api(`/api/Festival/${id}/simulate`, {
+                method: "POST",
+                body: JSON.stringify({ ticketPrice, expectedTicketsSold })
+            }, accessToken),
+            api("/api/Expense", {}, accessToken)
+        ]);
         if (token !== accessToken) return;
-        showResult(selectedName, result);
+        const festivalExpenses = savedExpenses
+            .filter(expense => expense.festivalId === result.festivalId)
+            .map(expense => ({ name: expense.description, cents: Math.round(expense.amount * 100) }));
+        showResult(selectedName, result, [...festivalExpenses, ...expenses]);
         status.textContent = "";
     } catch (error) {
         if (token === accessToken) status.textContent = error.message;
@@ -180,5 +244,3 @@ scenario.addEventListener("submit", async event => {
         button.disabled = false;
     }
 });
-
-showSample(30, 500);

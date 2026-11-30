@@ -66,42 +66,57 @@
                   Expected tickets sold
                   <input name="tickets" type="number" min="0" max="2147483647" step="1" value="500" required>
                 </label>
-                <button class="primary" type="submit">Run simulation</button>
               </form>
+              <section class="planned-expenses" aria-labelledby="planned-expenses-heading">
+                <h3 id="planned-expenses-heading">Planned expenses</h3>
+                <p>Add estimates to try in this simulation.</p>
+                <form id="planned-expense">
+                  <label>
+                    Description
+                    <input name="description" maxlength="100" required>
+                  </label>
+                  <label>
+                    Amount (€)
+                    <input name="amount" type="number" min="0.01" max="999999999.99" step="0.01" required>
+                  </label>
+                  <button type="submit">Add planned expense</button>
+                </form>
+                <ul id="planned-expense-list" aria-label="Planned expenses"></ul>
+              </section>
+              <button class="primary run-simulation" type="submit" form="scenario">Run simulation</button>
               <p id="status" role="status"></p>
             </section>
 
             <section class="panel results" aria-labelledby="outcome">
               <h2 id="outcome">Projected outcome</h2>
               <div aria-live="polite">
-                <p id="result-scenario"></p>
-                <p class="result"><span id="profit-label">Profit or loss</span><strong id="profit">—</strong></p>
-                <dl>
-                  <div>
-                    <dt>Ticket revenue</dt>
-                    <dd id="revenue">—</dd>
+                <p id="simulation-prompt">Run simulation to view projected outcome</p>
+                <div id="simulation-results" hidden>
+                  <p id="result-scenario"></p>
+                  <p class="result"><span id="profit-label">Profit or loss</span><strong id="profit">—</strong></p>
+                  <dl>
+                    <div>
+                      <dt>Ticket revenue</dt>
+                      <dd id="revenue">—</dd>
+                    </div>
+                    <div id="saved-cost-row" hidden>
+                      <dt>Saved booking fees</dt>
+                      <dd id="saved-costs">—</dd>
+                    </div>
+                    <div class="total" id="total-cost-row">
+                      <dt>Total costs</dt>
+                      <dd id="costs">—</dd>
+                    </div>
+                    <div>
+                      <dt>Tickets needed to break even</dt>
+                      <dd id="break-even">—</dd>
+                    </div>
+                  </dl>
+                  <div id="cost-coverage" hidden>
+                    <label for="cost-progress">Costs covered by ticket revenue</label>
+                    <progress id="cost-progress" max="100" value="0" aria-describedby="cost-coverage-text"></progress>
+                    <span id="cost-coverage-text"></span>
                   </div>
-                  <div>
-                    <dt>Performer fees</dt>
-                    <dd id="fees">—</dd>
-                  </div>
-                  <div>
-                    <dt>Other expenses</dt>
-                    <dd id="expenses">—</dd>
-                  </div>
-                  <div class="total">
-                    <dt>Total costs</dt>
-                    <dd id="costs">—</dd>
-                  </div>
-                  <div>
-                    <dt>Tickets needed to break even</dt>
-                    <dd id="break-even">—</dd>
-                  </div>
-                </dl>
-                <div id="cost-coverage" hidden>
-                  <label for="cost-progress">Costs covered by ticket revenue</label>
-                  <progress id="cost-progress" max="100" value="0" aria-describedby="cost-coverage-text"></progress>
-                  <span id="cost-coverage-text"></span>
                 </div>
               </div>
             </section>
