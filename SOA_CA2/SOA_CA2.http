@@ -1,8 +1,8 @@
 @SOA_CA2_HostAddress = http://localhost:5062
 # After you create a festival, replace 1 with the festival ID from the response.
-@festivalId = 1
+@festivalId = 3
 # After you add a performer, replace 1 with the performer ID from the response.
-@performerId = 1
+@performerId = 2
 # After you create a booking, replace 1 with the booking ID from the response.
 @bookingId = 1
 # After you create an expense, replace 1 with the expense ID from the response.
