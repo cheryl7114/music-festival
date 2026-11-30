@@ -1,6 +1,9 @@
 const scenario = document.querySelector("#scenario");
 const login = document.querySelector("#login");
 const account = document.querySelector("#account");
+const openLogin = document.querySelector("#open-login");
+const closeLogin = document.querySelector("#close-login");
+const loginStatus = document.querySelector("#login-status");
 const logout = document.querySelector("#logout");
 const status = document.querySelector("#status");
 const festival = scenario.elements.festival;
@@ -12,6 +15,19 @@ const simulationPrompt = document.querySelector("#simulation-prompt");
 const money = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" });
 const ticketCount = new Intl.NumberFormat("en-IE");
 let token;
+let loginAttempt;
+
+openLogin.addEventListener("click", () => {
+    loginStatus.textContent = "";
+    account.showModal();
+});
+
+closeLogin.addEventListener("click", () => account.close());
+
+account.addEventListener("close", () => {
+    loginAttempt?.abort();
+    login.reset();
+});
 
 const startScreen = document.querySelector("#start-screen");
 const simulationScreen = document.querySelector("#simulation-screen");
@@ -105,12 +121,11 @@ plannedExpenseForm.addEventListener("submit", event => {
     description.focus();
 });
 
-function showResult(name, result, expenses) {
+function showResult(result, expenses) {
     const expenseCents = expenses.reduce((sum, expense) => sum + expense.cents, 0);
     const bookingCents = Math.round(result.totalBookingFees * 100);
     const totalCosts = (bookingCents + expenseCents) / 100;
     const profitOrLoss = (Math.round(result.projectedRevenue * 100) - bookingCents - expenseCents) / 100;
-    document.querySelector("#result-scenario").textContent = name;
     const profit = document.querySelector("#profit");
     const isLoss = profitOrLoss < 0;
     const amount = money.format(profitOrLoss);
@@ -164,7 +179,7 @@ function breakEvenTarget(totalCosts, ticketPrice) {
 
 function showSample(price, tickets, expenses) {
     const revenueInCents = Math.round(price * 100) * tickets;
-    showResult("Sample festival", {
+    showResult({
         ticketPrice: price,
         projectedRevenue: revenueInCents / 100,
         totalBookingFees: 0
@@ -175,22 +190,30 @@ login.addEventListener("submit", async event => {
     event.preventDefault();
     const button = event.submitter;
     button.disabled = true;
-    status.textContent = "Signing in…";
+    loginStatus.textContent = "Signing in…";
+    const attempt = new AbortController();
+    loginAttempt = attempt;
     try {
         const credentials = Object.fromEntries(new FormData(login));
-        const session = await api("/api/Organiser/login", { method: "POST", body: JSON.stringify(credentials) });
-        const festivals = await api("/api/Festival", {}, session.accessToken);
+        const session = await api("/api/Organiser/login", {
+            method: "POST",
+            body: JSON.stringify(credentials),
+            signal: attempt.signal
+        });
+        const festivals = await api("/api/Festival", { signal: attempt.signal }, session.accessToken);
+        if (attempt.signal.aborted || !account.open) return;
         token = session.accessToken;
         for (const item of festivals) festival.add(new Option(item.name, item.id));
         if (festivals.length) festival.selectedIndex = 1;
-        login.reset();
-        account.hidden = true;
+        account.close();
+        openLogin.hidden = true;
         logout.hidden = false;
         status.textContent = festivals.length ? "Choose a festival and run a simulation." : "You have no saved festivals yet.";
         if (!simulationScreen.hidden) logout.focus();
     } catch (error) {
-        status.textContent = error.message;
+        if (!attempt.signal.aborted && account.open) loginStatus.textContent = error.message;
     } finally {
+        loginAttempt = undefined;
         button.disabled = false;
     }
 });
@@ -199,19 +222,18 @@ logout.addEventListener("click", () => {
     token = undefined;
     festival.length = 1;
     festival.selectedIndex = 0;
-    account.hidden = false;
+    openLogin.hidden = false;
     logout.hidden = true;
     status.textContent = "";
     simulationResults.hidden = true;
     simulationPrompt.hidden = false;
-    account.querySelector("summary").focus();
+    openLogin.focus();
 });
 
 scenario.addEventListener("submit", async event => {
     event.preventDefault();
     const button = event.submitter;
     const id = festival.value;
-    const selectedName = festival.selectedOptions[0].text;
     const accessToken = token;
     const ticketPrice = scenario.elements.price.valueAsNumber;
     const expectedTicketsSold = scenario.elements.tickets.valueAsNumber;
@@ -236,7 +258,7 @@ scenario.addEventListener("submit", async event => {
         const festivalExpenses = savedExpenses
             .filter(expense => expense.festivalId === result.festivalId)
             .map(expense => ({ name: expense.description, cents: Math.round(expense.amount * 100) }));
-        showResult(selectedName, result, [...festivalExpenses, ...expenses]);
+        showResult(result, [...festivalExpenses, ...expenses]);
         status.textContent = "";
     } catch (error) {
         if (token === accessToken) status.textContent = error.message;

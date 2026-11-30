@@ -183,8 +183,62 @@ form {
   gap: 1rem;
 }
 
-details, #logout {
+#open-login, #logout {
   margin-bottom: 1.2rem;
+}
+
+.login-dialog {
+  width: min(26rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  background-color: #fff1d3;
+  border-image-source: url("./assets/kenney/login-window.png");
+  border-image-slice: 8 fill;
+  color: #2d1b10;
+}
+
+.login-dialog input {
+  background: #fff9ed;
+  border-color: #a87546;
+}
+
+#login-status {
+  color: inherit;
+}
+
+.login-dialog::backdrop {
+  background: #090c14bb;
+}
+
+.login-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: 1rem;
+}
+
+.login-heading h2 {
+  margin: 0;
+}
+
+#outcome {
+  display: grid;
+  place-items: center;
+  width: min(288px, 100%);
+  aspect-ratio: 3 / 1;
+  margin: 0 auto 1rem;
+  padding: 0 clamp(.75rem, 2vw, 2rem) .5rem;
+  color: #fff9ed;
+  font-size: clamp(.75rem, 1.6vw, 1rem);
+  line-height: 1.15;
+  text-align: center;
+  text-shadow: 1px 2px #763b33;
+  background: url("./assets/kenney/red-banner.png") center / contain no-repeat;
+  image-rendering: pixelated;
+}
+
+#login-status:empty {
+  margin: 0;
 }
 
 summary {
@@ -272,7 +326,8 @@ button:disabled {
 }
 
 .result {
-  margin: 1rem 0;
+  margin: .5rem 0 1.25rem;
+  text-align: center;
 }
 
 .result strong {
@@ -287,8 +342,11 @@ button:disabled {
   color: #ffadad;
 }
 
-dl {
+#simulation-results dl {
   margin: 0;
+  padding: .25rem .875rem;
+  border: 1px solid #344157;
+  background: #0f1420;
 }
 
 dl div:not([hidden]) {

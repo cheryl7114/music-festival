@@ -36,20 +36,25 @@
           <div class="layout" role="region" aria-label="Simulator panels" tabindex="0">
             <section class="panel" aria-labelledby="planning">
               <h2 id="planning" tabindex="-1">Your plan</h2>
-              <details id="account">
-                <summary>Sign in to use your festivals</summary>
+              <button id="open-login" type="button" aria-haspopup="dialog">Sign in to use your festivals</button>
+              <dialog id="account" class="panel login-dialog" aria-labelledby="login-heading">
+                <div class="login-heading">
+                  <h2 id="login-heading">Organiser sign-in</h2>
+                  <button id="close-login" class="close-button" type="button" aria-label="Close sign-in">×</button>
+                </div>
                 <form id="login">
                   <label>
                     Email
-                    <input name="email" type="email" autocomplete="username" required>
+                    <input name="email" type="email" autocomplete="username" required autofocus>
                   </label>
                   <label>
                     Password
                     <input name="password" type="password" autocomplete="current-password" required>
                   </label>
-                  <button type="submit">Sign in</button>
+                  <button class="primary" type="submit">Sign in</button>
                 </form>
-              </details>
+                <p id="login-status" role="status"></p>
+              </dialog>
               <button id="logout" type="button" hidden>Sign out</button>
               <form id="scenario">
                 <label>
@@ -92,7 +97,6 @@
               <div aria-live="polite">
                 <p id="simulation-prompt">Run simulation to view projected outcome</p>
                 <div id="simulation-results" hidden>
-                  <p id="result-scenario"></p>
                   <p class="result"><span id="profit-label">Profit or loss</span><strong id="profit">—</strong></p>
                   <dl>
                     <div>
