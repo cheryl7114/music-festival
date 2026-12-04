@@ -17,6 +17,14 @@ The app applies EF Core migrations at startup and creates the local SQLite datab
 
 - Simulator at [localhost:5062/simulator/](http://localhost:5062/simulator/)
 - Interactive API reference at [localhost:5062/scalar/v1](http://localhost:5062/scalar/v1) in the Development environment
+- Deployed on AWS at https://13.60.17.3
+
+### Local demo data
+
+The submission ZIP includes the pre-populated SQLite database at `SOA_CA2/festivals.db`. Keep it in the project folder when extracting the ZIP and use the standard local run command above.
+Sign in with `festival-demo@example.test` and password `Local festival demo 2027` to access the demo data.
+
+Or, you can ignore this, register your own user, and explore the API yourself.
 
 ## API
 
