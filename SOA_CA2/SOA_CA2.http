@@ -1,14 +1,14 @@
 @SOA_CA2_HostAddress = http://localhost:5062
 # After you create a festival, replace 1 with the festival ID from the response.
-@festivalId = 3
+@festivalId = 1
 # After you add a performer, replace 1 with the performer ID from the response.
-@performerId = 2
+@performerId = 1
 # After you create a booking, replace 1 with the booking ID from the response.
 @bookingId = 1
 # After you create an expense, replace 1 with the expense ID from the response.
 @expenseId = 1
 
-###
+### Register
 
 # Local test credentials. Send twice to verify a 409 response for the duplicate.
 POST {{SOA_CA2_HostAddress}}/api/Organiser/register
@@ -19,7 +19,7 @@ Content-Type: application/json
   "password": "Festival demo password 2027"
 }
 
-###
+### Login
 
 # Remember to register the account above before running this login.
 POST {{SOA_CA2_HostAddress}}/api/Organiser/login
@@ -38,7 +38,7 @@ Content-Type: application/json
     }
 %}
 
-###
+### Add festival
 
 # Remember to run organiser login first to set accessToken.
 POST {{SOA_CA2_HostAddress}}/api/Festival
@@ -52,19 +52,19 @@ Content-Type: application/json
   "endDate": "2027-06-20"
 }
 
-###
+### List festivals
 
 GET {{SOA_CA2_HostAddress}}/api/Festival
 Authorization: Bearer {{accessToken}}
 Accept: application/json
 
-###
+### Get festival by ID
 
 GET {{SOA_CA2_HostAddress}}/api/Festival/{{festivalId}}
 Authorization: Bearer {{accessToken}}
 Accept: application/json
 
-###
+### Update festival
 
 PUT {{SOA_CA2_HostAddress}}/api/Festival/{{festivalId}}
 Authorization: Bearer {{accessToken}}
@@ -77,7 +77,7 @@ Content-Type: application/json
   "endDate": "2027-06-21"
 }
 
-###
+### Add performer
 
 # Run organiser login first, then add a performer.
 POST {{SOA_CA2_HostAddress}}/api/Performer
@@ -88,19 +88,19 @@ Content-Type: application/json
   "name": "Justin Bieber"
 }
 
-###
+### List performers
 
 GET {{SOA_CA2_HostAddress}}/api/Performer
 Authorization: Bearer {{accessToken}}
 Accept: application/json
 
-###
+### Get performer by ID
 
 GET {{SOA_CA2_HostAddress}}/api/Performer/{{performerId}}
 Authorization: Bearer {{accessToken}}
 Accept: application/json
 
-###
+### Update performer
 
 PUT {{SOA_CA2_HostAddress}}/api/Performer/{{performerId}}
 Authorization: Bearer {{accessToken}}
@@ -110,7 +110,7 @@ Content-Type: application/json
   "name": "Justin Beeber"
 }
 
-###
+### Add performer booking
 
 # Use one of your festivals and a performer from the shared catalogue.
 POST {{SOA_CA2_HostAddress}}/api/PerformerBooking
@@ -125,19 +125,19 @@ Content-Type: application/json
   "fee": 250.00
 }
 
-###
+### List performer bookings
 
 GET {{SOA_CA2_HostAddress}}/api/PerformerBooking
 Authorization: Bearer {{accessToken}}
 Accept: application/json
 
-###
+### Get performer booking by ID
 
 GET {{SOA_CA2_HostAddress}}/api/PerformerBooking/{{bookingId}}
 Authorization: Bearer {{accessToken}}
 Accept: application/json
 
-###
+### Update performer booking
 
 PUT {{SOA_CA2_HostAddress}}/api/PerformerBooking/{{bookingId}}
 Authorization: Bearer {{accessToken}}
@@ -151,7 +151,7 @@ Content-Type: application/json
   "fee": 275.00
 }
 
-###
+### Add expense
 
 # Use the ID of a festival you own.
 POST {{SOA_CA2_HostAddress}}/api/Expense
@@ -164,19 +164,19 @@ Content-Type: application/json
   "amount": 250.25
 }
 
-###
+### List expenses
 
 GET {{SOA_CA2_HostAddress}}/api/Expense
 Authorization: Bearer {{accessToken}}
 Accept: application/json
 
-###
+### Get expense by ID
 
 GET {{SOA_CA2_HostAddress}}/api/Expense/{{expenseId}}
 Authorization: Bearer {{accessToken}}
 Accept: application/json
 
-###
+### Update expense
 
 PUT {{SOA_CA2_HostAddress}}/api/Expense/{{expenseId}}
 Authorization: Bearer {{accessToken}}
@@ -188,7 +188,7 @@ Content-Type: application/json
   "amount": 300.00
 }
 
-###
+### Simulate festival
 
 # Estimate profit or loss for a festival you own.
 POST {{SOA_CA2_HostAddress}}/api/Festival/{{festivalId}}/simulate
@@ -200,22 +200,22 @@ Content-Type: application/json
   "expectedTicketsSold": 500
 }
 
-###
+### Delete performer booking
 
 DELETE {{SOA_CA2_HostAddress}}/api/PerformerBooking/{{bookingId}}
 Authorization: Bearer {{accessToken}}
 
-###
+### Delete expense
 
 DELETE {{SOA_CA2_HostAddress}}/api/Expense/{{expenseId}}
 Authorization: Bearer {{accessToken}}
 
-###
+### Delete performer
 
 DELETE {{SOA_CA2_HostAddress}}/api/Performer/{{performerId}}
 Authorization: Bearer {{accessToken}}
 
-###
+### Delete festival
 
 DELETE {{SOA_CA2_HostAddress}}/api/Festival/{{festivalId}}
 Authorization: Bearer {{accessToken}}
